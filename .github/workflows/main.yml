@@ -1,0 +1,27 @@
+name: Daily Price Update
+
+on:
+  schedule:
+    - cron: '30 14 * * *' # මෙය සෑම දිනකම ශ්‍රී ලංකාවේ වේලාවෙන් රාත්‍රී 8:00 ට ක්‍රියාත්මක වේ
+  workflow_dispatch: # ඔබට අවශ්‍ය ඕනෑම වෙලාවක අතින් (Manual) Run කිරීමට
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v3
+
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: pip install supabase requests beautifulsoup4
+
+      - name: Run price updater
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python main.py
